@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>LooksMaxxing BNA Rotinas - Login</title>
+<style>
+body { font-family:'Arial', sans-serif; background:#1e1e2f; color:#f5f5f5; text-align:center; padding:20px; }
+header { margin-bottom:30px; }
+h1 { color:#f0c674; margin-bottom:5px; }
+p, h3 { color:#d0d0d0; }
+a { color:#f0c674; text-decoration:none; }
+a:hover { text-decoration:underline; }
+button { padding:10px 15px; margin:5px; border:none; border-radius:8px; cursor:pointer; background:linear-gradient(145deg,#f0c674,#f2d180); color:#1e1e2f; font-weight:bold; transition:0.2s; }
+button:hover { transform:scale(1.05); }
+table { width:80%; margin:15px auto; border-collapse:collapse; background:#2b2b3f; border-radius:10px; overflow:hidden; }
+th, td { padding:12px; border-bottom:1px solid #444; text-align:left; }
+th { background:#35354d; }
+tr.completed td { text-decoration:line-through; color:#888; }
+img { max-width:80px; margin-top:5px; border-radius:5px; }
+.menu { margin-bottom:20px; }
+section { background:#2b2b3f; padding:20px; margin:20px auto; border-radius:12px; width:90%; max-width:800px; box-shadow:0 5px 15px rgba(0,0,0,0.5); }
+input[type="text"], input[type="password"], input[type="file"] { padding:10px; margin:5px; border-radius:6px; border:none; width:70%; max-width:300px; }
+input[type="checkbox"] { width:20px; height:20px; cursor:pointer; }
+#loginDiv { padding-top:50px; }
+</style>
+</head>
+<body>
+
+<header>
+<h1>LooksMaxxing BNA Rotinas</h1>
+<p>Criador: Henry Salvatore | Instagram: <a href="https://www.instagram.com/the_chase03" target="_blank">@the_chase03</a></p>
+</header>
+
+<main>
+<!-- LOGIN / CADASTRO -->
+<div id="loginDiv">
+<h2>Login</h2>
+<input type="text" id="usuario" placeholder="Usuário"><br>
+<input type="password" id="senha" placeholder="Senha"><br>
+<button onclick="fazerLogin()">Entrar</button>
+<button onclick="cadastrarUsuario()">Cadastrar</button>
+<p id="msgLogin"></p>
+</div>
+
+<!-- PLANILHAS -->
+<div id="planilhas" style="display:none">
+<div class="menu">
+<button onclick="mostrarTela('rotina')">Rotina</button>
+<button onclick="mostrarTela('academia')">Academia</button>
+<button onclick="mostrarTela('looks')">Looksmaxxing</button>
+<button onclick="mostrarTela('alimentacao')">Alimentação</button>
+<button onclick="logout()">Logout</button>
+</div>
+
+<section id="telaRotina">
+<h2>Rotina Diária</h2>
+<p>• Faça tarefas prioritárias primeiro<br>• Planeje pausas curtas</p>
+<input type="text" id="novaTarefa" placeholder="Digite sua tarefa">
+<button onclick="adicionarTarefa()">Adicionar</button>
+<table id="tabelaRotina"><tr><th>Tarefa</th><th>Concluída</th><th>Ações</th></tr></table>
+</section>
+
+<section id="telaAcademia" style="display:none">
+<h2>Academia</h2>
+<p>• Treine 4-5x por semana<br>• Priorize exercícios compostos<br>• Durma bem para recuperação</p>
+<input type="text" id="novaAcademia" placeholder="Adicionar exercício">
+<button onclick="adicionarLinha('academia')">Adicionar</button>
+<table id="tabelaAcademia"><tr><th>Exercício</th><th>Feito</th><th>Ações</th></tr></table>
+</section>
+
+<section id="telaLooks" style="display:none">
+<h2>Looksmaxxing</h2>
+<p>• Skincare diária<br>• Corte de cabelo alinhado<br>• Boa postura<br>• Dormir 7-8h</p>
+<input type="text" id="novaLooks" placeholder="Adicionar hábito">
+<input type="file" id="imgLooks" accept="image/*">
+<button onclick="adicionarLinha('looks')">Adicionar</button>
+<table id="tabelaLooks"><tr><th>Hábito</th><th>Feito</th><th>Ações</th></tr></table>
+</section>
+
+<section id="telaAlimentacao" style="display:none">
+<h2>Alimentação</h2>
+<p>• Alta proteína<br>• Pouco açúcar<br>• Comer frutas diariamente<br>• Hidratação constante</p>
+<input type="text" id="novaAlimentacao" placeholder="Adicionar refeição">
+<button onclick="adicionarLinha('alimentacao')">Adicionar</button>
+<table id="tabelaAlimentacao"><tr><th>Refeição</th><th>Feito</th><th>Ações</th></tr></table>
+</section>
+
+</div>
+</main>
+
+<script>
+const USERS_KEY = "bna_usuarios"; // todos usuários
+const CURRENT_KEY = "bna_logado"; // usuário atual
+
+// ===== LOGIN / CADASTRO =====
+function cadastrarUsuario(){
+    let u=document.getElementById('usuario').value.trim();
+    let s=document.getElementById('senha').value.trim();
+    if(!u||!s){ document.getElementById('msgLogin').textContent="Preencha usuário e senha!"; return; }
+    let users=JSON.parse(localStorage.getItem(USERS_KEY))||{};
+    if(users[u]){ document.getElementById('msgLogin').textContent="Usuário já existe!"; return; }
+    users[u]={senha:s,dados:{tabelaRotina:[],tabelaAcademia:[],tabelaLooks:[],tabelaAlimentacao:[]}};
+    localStorage.setItem(USERS_KEY,JSON.stringify(users));
+    document.getElementById('msgLogin').textContent="Usuário cadastrado! Faça login.";
+}
+
+function fazerLogin(){
+    let u=document.getElementById('usuario').value.trim();
+    let s=document.getElementById('senha').value.trim();
+    let users=JSON.parse(localStorage.getItem(USERS_KEY))||{};
+    if(!users[u] || users[u].senha!==s){ document.getElementById('msgLogin').textContent="Usuário ou senha incorretos!"; return; }
+    localStorage.setItem(CURRENT_KEY,u);
+    document.getElementById('loginDiv').style.display='none';
+    document.getElementById('planilhas').style.display='block';
+    carregarPlanilhas();
+}
+
+function logout(){
+    localStorage.removeItem(CURRENT_KEY);
+    document.getElementById('planilhas').style.display='none';
+    document.getElementById('loginDiv').style.display='block';
+}
+
+// ===== TROCAR TELAS =====
+function mostrarTela(tela){
+    const telas=['rotina','academia','looks','alimentacao'];
+    telas.forEach(t=>document.getElementById('tela'+capitalize(t)).style.display='none');
+    document.getElementById('tela'+capitalize(tela)).style.display='block';
+}
+function capitalize(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+
+// ===== ADICIONAR / REMOVER =====
+function adicionarLinha(tipo){
+    let tabela,input,file;
+    if(tipo==='academia'){ tabela=document.getElementById('tabelaAcademia'); input=document.getElementById('novaAcademia'); }
+    if(tipo==='looks'){ tabela=document.getElementById('tabelaLooks'); input=document.getElementById('novaLooks'); file=document.getElementById('imgLooks'); }
+    if(tipo==='alimentacao'){ tabela=document.getElementById('tabelaAlimentacao'); input=document.getElementById('novaAlimentacao'); }
+    let valor=input.value.trim(); if(!valor) return;
+
+    let linha=tabela.insertRow(-1);
+    let cel1=linha.insertCell(0); let cel2=linha.insertCell(1); let cel3=linha.insertCell(2);
+    cel1.textContent=valor;
+
+    if(file && file.files[0]){
+        let img=document.createElement('img'); img.src=URL.createObjectURL(file.files[0]); cel1.appendChild(img); file.value='';
+    }
+
+    cel2.innerHTML='<input type="checkbox" onchange="salvarPlanilhas()">';
+    cel3.innerHTML='<button onclick="removerLinha(this)">Remover</button>';
+    input.value='';
+    salvarPlanilhas();
+}
+
+function adicionarTarefa(){
+    let input=document.getElementById('novaTarefa'); let val=input.value.trim(); if(!val) return;
+    let tabela=document.getElementById('tabelaRotina'); let linha=tabela.insertRow(-1);
+    let cel1=linha.insertCell(0); let cel2=linha.insertCell(1); let cel3=linha.insertCell(2);
+    cel1.textContent=val; cel2.innerHTML='<input type="checkbox" onchange="salvarPlanilhas()">';
+    cel3.innerHTML='<button onclick="removerLinha(this)">Remover</button>';
+    input.value=''; salvarPlanilhas();
+}
+
+function removerLinha(btn){
+    let linha=btn.parentNode.parentNode; linha.parentNode.removeChild(linha); salvarPlanilhas();
+}
+
+// ===== SALVAR / CARREGAR =====
+function salvarPlanilhas(){
+    const planilhas=['tabelaRotina','tabelaAcademia','tabelaLooks','tabelaAlimentacao'];
+    let dados={};
+    planilhas.forEach(id=>{
+        let tabela=document.getElementById(id);
+        let linhas=[];
+        for(let i=1;i<tabela.rows.length;i++){
+            let row=tabela.rows[i]; let img=row.cells[0].querySelector('img');
+            linhas.push({texto:row.cells[0].childNodes[0]?.textContent||row.cells[0].textContent,feito:row.cells[1].querySelector('input')?.checked||false,img:img?img.src:null});
+        }
+        dados[id]=linhas;
+    });
+    let users=JSON.parse(localStorage.getItem(USERS_KEY))||{};
+    let u=localStorage.getItem(CURRENT_KEY);
+    if(u && users[u]){ users[u].dados=dados; localStorage.setItem(USERS_KEY,JSON.stringify(users)); }
+}
+
+function carregarPlanilhas(){
+    let u=localStorage.getItem(CURRENT_KEY);
+    if(!u) return;
+    let users=JSON.parse(localStorage.getItem(USERS_KEY))||{};
+    let dados=users[u]?.dados||{};
+    for(const id in dados){
+        let tabela=document.getElementById(id);
+        tabela.innerHTML=`<tr><th>${tabela.rows[0].cells[0].textContent}</th><th>Feito</th><th>Ações</th></tr>`;
+        dados[id].forEach(item=>{
+            let linha=tabela.insertRow(-1); 
+            let cel1=linha.insertCell(0); let cel2=linha.insertCell(1); let cel3=linha.insertCell(2);
+            cel1.textContent=item.texto;
+            if(item.img){ let img=document.createElement('img'); img.src=item.img; cel1.appendChild(img); }
+            cel2.innerHTML=`<input type="checkbox" ${item.feito?'checked':''} onchange="salvarPlanilhas()">`;
+            cel3.innerHTML='<button onclick="removerLinha(this)">Remover</button>';
+        });
+    }
+}
+
+// ===== INICIAR =====
+window.onload=function(){
+    let u=localStorage.getItem(CURRENT_KEY);
+    if(u){ document.getElementById('loginDiv').style.display='none'; document.getElementById('planilhas').style.display='block'; carregarPlanilhas(); }
+}
+</script>
+</body>
+</html>
